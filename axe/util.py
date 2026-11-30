@@ -1,5 +1,4 @@
 import json
-import htu21
 import time 
 import math
 from datetime import datetime
@@ -68,25 +67,28 @@ class Htu21:
     @staticmethod
     def read():
         """Read the HTU21's temperature and humidity sensor values"""
-        htu = htu21.HTU21()
-        count = 0
-        finished = False
-        temp = 0
-        humid = 0
-        while not finished:
+        # Keep the API install independent of the attached-sensor driver.
+        from axe.htu21_bus import HTU21OnBus
+
+        last_error = None
+        for attempt in range(5):
+            htu = None
             try:
-                count += 1
+                htu = HTU21OnBus()
                 temp = htu.read_temperature()
                 humid = htu.read_humidity()
-                finished = True
-            except OSError:
-                # this is due to two processes trying to read the resource at once
-                time.sleep(0.1)
+                if temp is None or humid is None:
+                    raise OSError("HTU21 returned an incomplete reading")
+                return {'temp_c': temp, 'humidity_relative': humid}
+            except OSError as error:
+                last_error = error
+                if attempt < 4:
+                    time.sleep(0.1)
             finally:
-                if count == 5:
-                    finished = True
+                if htu is not None:
+                    htu.i2c.close()
 
-        return {'temp_c': temp, 'humidity_relative': humid}
+        raise OSError("Unable to read the HTU21 sensor after 5 attempts") from last_error
 
 class TimeStamp:
     @staticmethod
