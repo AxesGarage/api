@@ -13,6 +13,9 @@
 /.idea/
 /.vscode/
 
+# Local contributor instructions at any directory level.
+AGENTS.local.md
+
 # Private configuration, migration backups, and runtime data.
 .env
 .env.*
