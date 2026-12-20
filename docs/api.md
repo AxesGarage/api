@@ -2,7 +2,7 @@
 
 The only application endpoint is `GET /system` (without a trailing slash).
 Flask also supplies `HEAD` and `OPTIONS` for that route. The response is JSON.
-It does not read the attached HTU21 sensor or connect to the logger database.
+It does not read the attached sensor or connect to the logger database.
 
 ```json
 {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read the HTU21 sensor without connecting to the database."""
+"""Read the HTU21/Si7021 sensor without connecting to the database."""
 
 import math
 

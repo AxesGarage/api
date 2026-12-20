@@ -1,4 +1,4 @@
-"""Record one HTU21 reading, then exit for the next cron invocation."""
+"""Record one HTU21/Si7021 reading, then exit for the next cron invocation."""
 
 import os
 
