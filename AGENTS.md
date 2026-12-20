@@ -3,7 +3,7 @@
 ## Project Structure & Module Organization
 
 - `axe/api.py` and `axe/system.py` implement the system-only Flask API.
-- `axe/logger.py` records one HTU21 reading per cron invocation; `axe/util.py`
+- `axe/logger.py` records one HTU21/Si7021 reading per cron invocation; `axe/util.py`
   and `axe/htu21_bus.py` provide formatting and sensor helpers.
 - Root `main.py` and `logger.py` preserve compatibility entry points.
 - `tests/` contains automated tests. Root `test_sensor.py` and

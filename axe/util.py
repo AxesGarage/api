@@ -66,7 +66,7 @@ class File:
 class Htu21:
     @staticmethod
     def read():
-        """Read the HTU21's temperature and humidity sensor values"""
+        """Read temperature and humidity from an HTU21 or Si7021."""
         # Keep the API install independent of the attached-sensor driver.
         from axe.htu21_bus import HTU21OnBus
 

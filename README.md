@@ -3,21 +3,27 @@
 This project has two independent operations:
 
 - A Flask/Gunicorn API serving Raspberry Pi system information at `GET /system`.
-- A single-run HTU21 temperature and humidity logger, started by cron, that
+- A single-run HTU21/Si7021 temperature and humidity logger, started by cron, that
   writes to the existing MySQL database.
 
 The API does not read the attached sensor. Sensor contention is outside the
 current scope. The API continues to be started manually inside `screen`; cron
 continues to schedule the logger.
 
-Python **3.9 and 3.13** are the intended runtime versions during the older Pi's
-separate migration to Trixie. Each Pi gets its own generated virtual environment.
+Python **3.9 and 3.13** are the intended runtime versions. Both deployed Pis now
+run Trixie with Python 3.13.5; Python 3.9 remains a compatibility target.
+Each Pi gets its own generated virtual environment.
 Copy the source or a package between machines, then recreate the environment;
 never copy an environment from another Pi or Python installation.
 
 ## Quick start
 
-From the project directory on the Pi, with `python3-venv` available:
+From the project directory on the Pi, with `python3-venv` available. For logger
+use, first enable I2C and verify bus access using the
+[deployment prerequisites](docs/deployment.md#i2c-prerequisites).
+For an existing installation, follow the
+[replacement procedure](docs/deployment.md#replacement-and-rollback) before
+changing the live directory or cron entry.
 
 ```sh
 python3 -m venv .venv
@@ -29,9 +35,8 @@ chmod 600 .env
 ```
 
 Edit `.env` with the existing database settings and the channel IDs for that Pi.
-If `.env` already exists, preserve it instead of copying over it. This migration
-created a private `.env` in the original working copy using its previous database
-settings; that file is not distributed.
+If `.env` already exists, preserve it instead of copying over it. Each deployment
+needs its own private settings; those files are not distributed.
 
 Install `'.[api]'` or `'.[logger]'` instead when only one component is needed.
 Activation is optional because every command explicitly selects `.venv`.
@@ -42,6 +47,9 @@ Start the API from a `screen` session:
 ./boot.sh
 ```
 
+The API must be started again after reboot. Cron resumes the logger schedule
+when the cron service starts; it does not start the API.
+
 Keep the existing cron schedule and point its logger entry to the absolute path
 of `log.sh`. Each invocation records one temperature/humidity pair and exits.
 Running `./log.sh` manually also performs real database writes.
@@ -51,6 +59,7 @@ Running `./log.sh` manually also performs real database writes.
 - [Installation, screen, cron, configuration, diagnostics, and package transfer](docs/deployment.md)
 - [The `/system` response contract](docs/api.md)
 - [Migration from the original layout and retired features](docs/migration.md)
+- [Device inventory and deployment validation record](docs/deployments.md)
 
 `/sensor`, `/history`, `/garage`, and login endpoints are not available. The old
 history service is retired; existing history data and logs are not deleted.
@@ -73,8 +82,11 @@ access or database writes. Run installation and tests under both Python 3.9 and
 are not proof of runtime compatibility.
 
 The root `test_sensor.py` and `test_database.py` are separate, manual diagnostics
-for the actual Pi. They are not part of automated test discovery above. See the
-deployment guide for their prerequisites and read-only commands.
+for the actual Pi. They are not executed by automated test discovery above.
+The database diagnostic checks connection and grants by default; `--read-row`
+additionally requires SELECT permission. Neither mode writes data. See the
+deployment guide for prerequisites, ARMv6 wheel troubleshooting, and final
+verification with INSERT-only database accounts.
 
 To build transportable application packages:
 

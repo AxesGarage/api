@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Run a read-only query against the logger database."""
+"""Check database connectivity and grants without writing readings."""
+
+import argparse
 
 from logger import createConnection
 
@@ -7,15 +9,32 @@ from logger import createConnection
 READ_TEST_QUERY = "SELECT * FROM measurement_reading LIMIT 1;"
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--read-row", action="store_true",
+        help="also read one measurement row (requires SELECT permission)",
+    )
+    args = parser.parse_args(argv)
     connection = createConnection()
-    cursor = connection.cursor()
+    cursor = None
     try:
-        cursor.execute(READ_TEST_QUERY)
-        print(cursor.fetchone())
+        cursor = connection.cursor()
+        cursor.execute("SHOW GRANTS")
+        grants = cursor.fetchall()
+        print("Database connection succeeded. Account grants:")
+        for grant in grants:
+            print(grant[0])
+        print("No writes performed; connectivity and grants do not prove an insert will succeed.")
+        if args.read_row:
+            cursor.execute(READ_TEST_QUERY)
+            print(cursor.fetchone())
     finally:
-        cursor.close()
-        connection.close()
+        try:
+            if cursor is not None:
+                cursor.close()
+        finally:
+            connection.close()
 
 
 if __name__ == "__main__":
